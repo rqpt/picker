@@ -9,6 +9,8 @@ import (
 	"strings"
 )
 
+// Runs fzf using a string slice of possible options
+// and returns the selected option.
 func Run(menuItems []string) (string, error) {
 	results, err := run(menuItems, false)
 	if err != nil || len(results) == 0 {
@@ -18,18 +20,23 @@ func Run(menuItems []string) (string, error) {
 	return results[0], nil
 }
 
-func RunFrom(parentPath string) (string, error) {
-	menuItems, err := getSubMenus(parentPath)
+// Runs fzf with multi select using a string slice of possible options
+// and returns a string slice of selections.
+func RunMulti(menuItems []string) ([]string, error) {
+	return run(menuItems, true)
+}
+
+// Runs fzf, listing the subdirectories of a provided directory path, and
+// returns the selected subdirectory path as a string.
+func RunSubdirs(parentPath string) (string, error) {
+	menuItems, err := getSubdirs(parentPath)
 	if err != nil {
 		return "", err
 	}
 	return Run(menuItems)
 }
 
-func RunMulti(menuItems []string) ([]string, error) {
-	return run(menuItems, true)
-}
-
+// Main run function responsible for calling fzf with it's arguments.
 func run(menuItems []string, multi bool) ([]string, error) {
 	var args []string
 	if multi {
